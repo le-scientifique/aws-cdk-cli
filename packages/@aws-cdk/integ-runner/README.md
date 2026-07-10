@@ -77,8 +77,10 @@ If not, changes cannot be compared across systems and the [update workflow](#upd
   Fail if any specified tests are not found. Cannot be used with `--exclude`
 - `--from-file`
   Read the list of tests from this file
-- `--disable-update-workflow` (default=`false`)
-  If this is set to `true` then the [update workflow](#update-workflow) will be disabled
+- `--disable-update-workflow`
+  DEPRECATED: Use `--no-update-workflow` instead.
+- `--[no-]update-workflow` (default=`false`)
+  Deploys the committed snapshot before the updated application. Only works if snapshots are region-agnostic. See [Update Workflow](#update-workflow) for details.
 - `--update-from-tags`
   Deploy snapshots from the given git tags in sequence before deploying the current code.
   Implies `--force`. See [Update From Tags](#update-from-tags) for details.
@@ -222,7 +224,7 @@ Nested stack templates are also compared as part of the snapshot. However asset 
 
 #### Update Workflow
 
-By default, integration tests are run with the "update workflow" enabled. This can be disabled by using the `--disable-update-workflow` command line option.
+By default, integration tests are run with the "update workflow" disabled. This can be enabled by using the `--update-workflow` command line option.
 
 If an existing snapshot is being updated, the integration test runner will first deploy the existing snapshot and then perform a stack update
 with the new changes. This is to test for cases where an update would cause a breaking change only on a stack update.
@@ -250,14 +252,13 @@ If the destructive changes are expected (and required) then please indicate this
 
 ##### New tests
 
-If you are adding a new test which creates a new snapshot then you should run that specific test with `--disable-update-workflow`.
-For example, if you are working on a new test `integ.new-test.js` then you would run:
+If you are adding a new test which creates a new snapshot, you do not need to enable the update workflow since there is nothing to update. Simply run:
 
 ```bash
-integ-runner --update-on-failed --disable-update-workflow integ.new-test.js
+integ-runner --update-on-failed integ.new-test.js
 ```
 
-This is because for a new test we do not need to test the update workflow (there is nothing to update).
+Since the update workflow is disabled by default, no special flags are needed for new tests.
 
 ##### Update From Tags
 
